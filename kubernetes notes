@@ -1,0 +1,63 @@
+Kubernetes Day 1 Summary
+This session introduced the fundamentals needed to understand Kubernetes and application deployment.
+
+Core Concepts
+Docker builds images and runs containers.
+Kubernetes orchestrates containerized applications across a cluster of machines.
+A node is a machine participating in a Kubernetes cluster.
+Multiple nodes form a cluster.
+A pod is Kubernetes’ basic workload unit and can contain one or more containers.
+The control plane manages the cluster.
+Kubelet runs on worker nodes and helps ensure pods and containers are operating as intended.
+Volumes provide storage that is separate from a container’s temporary lifecycle.
+Kubernetes Deployment Flow
+Text
+Application source code
+→ Dockerfile
+→ Docker image
+→ Image registry
+→ Kubernetes YAML
+→ kubectl apply
+→ Pod
+→ Node
+→ Cluster
+A Dockerfile creates an image; Kubernetes YAML defines the desired deployment. The image is pulled and the workload runs in a pod.
+
+Architecture and Microservices
+Kubernetes is especially useful for microservices, where an application is divided into independent services. This enables independent:
+
+Deployment
+Scaling
+Development
+Failure isolation
+A busy order service, for example, can be scaled independently of the user or payment services.
+
+Deployment and Automation
+Deployments may be executed manually with:
+
+bash
+kubectl apply -f deployment.yaml
+However, mature DevOps environments typically use CI/CD to rebuild images and apply Kubernetes configuration automatically.
+
+High Availability
+Multiple control-plane nodes improve availability. Odd numbers—commonly 3 or 5—are preferred in quorum-based configurations because they provide a clear majority and efficient fault tolerance. An even number is not invalid, but it may not improve quorum efficiency.
+
+Troubleshooting Approach
+Do not troubleshoot randomly. Follow the deployment path:
+
+Text
+Application
+→ Pod
+→ Container logs
+→ Service
+→ Deployment YAML
+→ Image and tag
+→ Node
+→ Networking
+Key checks include pod status, logs, services, image availability, image tags, configuration, connectivity, and node health.
+
+Career Takeaways
+The session also covered resume improvement, realistic technical experience descriptions, clickable LinkedIn/GitHub links, and presenting DevOps projects and skills clearly.
+
+Main takeaway: Kubernetes manages containerized applications through declarative configuration, pods, nodes, and a control plane, while Docker provides the container image and runtime foundation.
+
