@@ -1,0 +1,40 @@
+Kubernetes Day 2 – Important Points
+Deployment flow: Developer → Git → CI → build/test → artifact → Docker image → registry → Kubernetes → Pod → container.
+Kubernetes architecture: Control plane + worker nodes.
+Control-plane components:
+API Server: Central entry point for all Kubernetes operations.
+etcd: Stores cluster state and configuration.
+Scheduler: Selects the best node for a Pod.
+Controller Manager: Maintains the desired cluster state.
+Worker-node components:
+Kubelet: Runs and manages Pods on the node.
+kube-proxy: Handles networking and traffic routing.
+GKE cluster setup: Configure the cluster name, region, node pool, machine type, CPU, memory, disk, OS, networking, upgrades, and repair settings according to workload needs.
+Containers: Kubernetes runs applications through Pods, and each Pod contains one or more containers.
+Best practice: Prefer one application container per Pod when possible.
+Kubernetes Services:
+ClusterIP: Internal cluster access.
+NodePort: Access through a node-level port.
+LoadBalancer: External public access in cloud environments.
+NGINX practical: Image → Pod → Service → LoadBalancer → external IP.
+Jenkins practical: Jenkins was deployed as a Pod, exposed through a LoadBalancer, accessed using kubectl exec, and its initial password was retrieved.
+Essential commands:
+kubectl get nodes/pods/svc
+kubectl describe pod <pod-name>
+kubectl describe node <node-name>
+kubectl logs <pod-name>
+kubectl exec -it <pod-name> -- <command>
+kubectl cluster-info
+kubectl config get-contexts
+Troubleshooting: Use kubectl get for status, describe for events and configuration, and logs for application errors.
+Common Pod failure: ImagePullBackOff can result from an incorrect image name/tag, private registry authentication, missing permissions, or registry connectivity issues.
+Scaling:
+Horizontal scaling: Increase Pods or nodes.
+Vertical scaling: Increase CPU/memory for a workload or node.
+Node pools: Group nodes with similar configurations for better capacity and workload placement.
+Scheduling: Labels and node resources influence which node a Pod is placed on.
+Self-healing: Kubernetes replaces or reschedules failed Pods to restore the desired state.
+RBAC: Restrict users by role and permission; not everyone should have administrative access.
+Kubeconfig/context: A context identifies the cluster that kubectl commands target.
+Docker Compose vs Kubernetes: Compose manages containers on a single host or small setup; Kubernetes manages containerized workloads across a cluster.
+Career takeaway: Learn Kubernetes through the CLI and underlying concepts rather than relying only on a cloud provider’s UI.
