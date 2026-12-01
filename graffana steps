@@ -1,0 +1,78 @@
+Step 01
+kubectl create namespace my-Grafana
+
+step 02
+kubectl get namespace my-Grafana
+
+step 03
+touch grafana.yaml
+
+step 04
+vi yaml.grafana
+
+step 05 - copy this yaml file and paste cloud sheel and enter after ESc press then after enter type (:wq)
+ 
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: grafana
+  name: grafana
+spec:
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      securityContext:
+        fsGroup: 472
+        supplementalGroups:
+          - 0
+      containers:
+        - name: grafana
+          image: grafana/grafana:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+              name: http-grafana
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+       …
+ last save ke liye write this :wq
+
+step 06
+kubectl apply -f grafana.yaml --namespace=my-grafana
+
+step 07
+kubectl get pvc --namespace=my-grafana -o wide
+
+step 08
+kubectl get deployments --namespace=my-grafana -o wide
+
+step 09
+kubectl get svc --namespace=my-grafana -o wide
+
+step 10
+kubectl get all --namespace=my-Grafana
+
+step 11
+kubectl port-forward service/grafana 3000:3000 --namespace=my-Grafana
+
+step 12
+http://(-external-ip-):3000
+(username - admin ) ( password - admin )
