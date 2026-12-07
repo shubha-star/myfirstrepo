@@ -1,0 +1,223 @@
+Part 1: 20 Interview Questions and Answers
+
+### 1. What is Infrastructure as Code (IaC), and why do we use it?
+
+**Answer:** Infrastructure as Code means defining and managing
+infrastructure through code instead of creating and configuring every
+resource manually. Tools such as Terraform allow engineers to provision
+resources like EC2 instances, S3 buckets, IAM users, databases, load
+balancers, and Kubernetes clusters.
+
+IaC improves speed, consistency, repeatability, auditability, and
+knowledge sharing. Instead of manually rebuilding an environment, a team
+can use the same code to create it again.
+
+### 2. What is the difference between Terraform and Ansible?
+
+**Answer:** Terraform is primarily an Infrastructure as Code tool used
+to provision infrastructure. For example, it can create EC2 instances,
+S3 buckets, IAM resources, and cloud networks.
+
+Ansible is primarily a configuration management and automation tool. It
+is used for tasks inside existing servers, such as installing Docker or
+Python, patching systems, managing users, restarting services, and
+deploying applications.
+
+In a typical workflow, Terraform creates the infrastructure and Ansible
+configures the servers.
+
+### 3. Why should we not use Terraform for every server configuration task?
+
+**Answer:** Terraform is mainly designed to manage infrastructure
+resources. The session notes explain that using it for small, ongoing
+configuration changes can lead to resources being replaced in situations
+where that is not desirable. This may cause downtime.
+
+Ansible is better suited to repeated configuration and maintenance tasks
+inside existing machines. Choosing the right tool helps avoid
+unnecessary infrastructure changes.
+
+### 4. What language does Terraform use, and what is its file extension?
+
+**Answer:** Terraform uses HashiCorp Configuration Language (HCL).
+Terraform configuration is generally stored in files with the `.tf`
+extension, such as `main.tf`, `provider.tf`, and `variables.tf`.
+
+HCL is designed to be readable by humans while also being understood by
+machines.
+
+### 5. What is a Terraform provider?
+
+**Answer:** A provider is a plugin that allows Terraform to communicate
+with a platform or service. For example, the AWS provider allows
+Terraform to create and manage AWS resources. Providers are also
+available for Azure, Google Cloud, and many other platforms.
+
+Provider documentation and example configurations are available through
+the Terraform Registry at https://registry.terraform.io/.
+
+### 6. What are the main steps in the Terraform workflow?
+
+**Answer:** The workflow covered in the session is:
+
+1.  Write the infrastructure configuration in `.tf` files.
+2.  Run `terraform init` to initialize the project and download provider
+    plugins.
+3.  Run `terraform plan` to preview the changes Terraform intends to
+    make.
+4.  Run `terraform apply` to apply the changes and create or update
+    resources.
+5.  Run `terraform destroy` when the managed resources need to be
+    removed.
+
+Always review the plan before applying changes, especially in a
+production environment.
+
+### 7. What does `terraform init` do?
+
+**Answer:** `terraform init` initializes a Terraform working directory.
+It downloads the required provider plugins and prepares the project for
+Terraform operations. The session notes describe the provider plugins as
+being downloaded into the `.terraform` directory.
+
+Run initialization when setting up a project or when its provider or
+backend requirements change.
+
+### 8. What is the purpose of `terraform plan`?
+
+**Answer:** `terraform plan` previews the changes Terraform intends to
+make based on the configuration and the current infrastructure
+information available to Terraform. It helps identify which resources
+may be created, changed, or destroyed before those changes are applied.
+
+It is an important review step before running `terraform apply`.
+
+### 9. What does `terraform apply` do?
+
+**Answer:** `terraform apply` executes the proposed infrastructure
+changes. For example, it can create an IAM user or an EC2 instance based
+on the resource blocks in the Terraform configuration. Terraform also
+updates its state information as the changes are completed.
+
+### 10. What is the Terraform state file?
+
+**Answer:** The state file is Terraform's record of the infrastructure
+it manages. It helps Terraform understand which real resources are
+associated with the configuration and what their current recorded state
+is.
+
+The session describes the state file as Terraform's memory. It may
+contain sensitive information, so it should not be shared publicly. For
+team use, the notes recommend storing it in a remote backend such as an
+S3 bucket.
+
+### 11. Why should we use a remote backend for Terraform state?
+
+**Answer:** Keeping state only on a developer's local machine is risky.
+If the file is lost, Terraform may lose the state information it needs
+to manage the existing resources correctly.
+
+A remote backend, such as an S3 bucket, provides a shared location for
+state and supports team collaboration. The state file must still be
+protected because it can contain sensitive information.
+
+### 12. What is state locking in Terraform?
+
+**Answer:** State locking prevents multiple Terraform operations from
+modifying the same state at the same time when the backend supports
+locking. The session notes describe the state as being locked during an
+apply operation while changes are written, and unlocked afterward.
+
+This helps reduce the risk of conflicting state updates during team
+operations.
+
+### 13. What are Terraform workspaces?
+
+**Answer:** Workspaces provide separate deployment contexts using the
+same Terraform codebase. For example, a team can use the same
+configuration for development, QA, and production while maintaining
+separate workspace state.
+
+This can reduce the need to maintain completely separate repositories
+for each environment. Environment-specific values still need to be
+managed carefully.
+
+### 14. What is the purpose of `provider.tf`?
+
+**Answer:** A provider configuration file defines how Terraform connects
+to a platform. For AWS, it can specify the AWS profile and region. The
+session notes show an AWS provider configuration using the `default`
+profile and the `us-east-1` region.
+
+The provider configuration is commonly kept separate from resource
+definitions to make the project easier to understand.
+
+### 15. What is the purpose of `variables.tf`?
+
+**Answer:** `variables.tf` is used to declare input variables for a
+Terraform project. Instead of hardcoding every value in `main.tf`,
+values can be defined separately and passed into resource
+configurations.
+
+This keeps `main.tf` lean and makes it easier to reuse the same code
+with different values.
+
+### 16. What are Terraform modules?
+
+**Answer:** Modules are reusable collections of Terraform configuration.
+They allow teams to reuse resource definitions across different
+environments or projects by passing different input values.
+
+For example, a common infrastructure module can be reused for
+development and production with different configuration values.
+
+### 17. What is the difference between a resource type and a local resource name?
+
+**Answer:** In a resource block such as:
+
+``` hcl
+resource "aws_iam_user" "app_server" {
+  name = "NileshKusumkar"
+}
+```
+
+`aws_iam_user` is the resource type. It tells Terraform what kind of AWS
+resource to manage. `app_server` is the local name used to refer to that
+resource inside the Terraform configuration.
+
+Descriptive local names such as `web_server` or `db_server` make code
+easier to understand.
+
+### 18. How does Terraform help in a multi-cloud environment?
+
+**Answer:** Terraform supports providers for multiple platforms,
+including AWS, Azure, and Google Cloud. The session notes highlight its
+use in hybrid and multi-cloud environments because the same tool and
+workflow can manage resources across different providers.
+
+Each platform still requires the correct provider configuration and
+resource definitions.
+
+### 19. What is the purpose of tags in AWS resources managed by Terraform?
+
+**Answer:** Tags help identify and organize resources. They can indicate
+an application's name, environment, owner, or purpose. Naming
+conventions such as `dev-` and `prod-` can also help identify resources.
+
+The session notes explain that tags can be added to existing resources
+through Terraform configuration and an apply operation, where Terraform
+updates the resource when the change is supported.
+
+### 20. What is the difference between `terraform destroy` and deleting a resource manually from the AWS console?
+
+**Answer:** `terraform destroy` asks Terraform to remove resources that
+it manages, based on its state and configuration. If multiple resources
+are managed, a targeted destroy can specify a resource address; without
+a target, the destroy operation can remove all resources managed by that
+state.
+
+Deleting a resource manually in the cloud console does not update
+Terraform configuration automatically. It can create a difference
+between the real infrastructure and Terraform's recorded state.
+
+------------------------------------------------------------------------
