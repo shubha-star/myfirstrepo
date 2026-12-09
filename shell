@@ -126,4 +126,50 @@ Example 5 Get User Input from the command line
 echo "Enter Your email"
 read email
 echo "Welcome $email to Linux Learning session"
+------
+ot@ansibleserver:/bin# ./sgm.sh
+
+Hello there
+
+My name is root
+
+Nice to meet you
+
+root@ansibleserver:/bin# ^C
+
+root@ansibleserver:/bin# vi read.sh
+
+root@ansibleserver:/bin# 
+
+root@ansibleserver:/bin# 
+
+root@ansibleserver:/bin# 
+
+root@ansibleserver:/bin# ./read.sh
+
+bash: ./read.sh: Permission denied
+
+root@ansibleserver:/bin# ls -l read.sh
+
+-rw-r--r-- 1 root root 95 Dec  9 03:26 read.sh
+
+root@ansibleserver:/bin# chmod +x read.sh
+
+root@ansibleserver:/bin# ls -l read.sh
+
+-rwxr-xr-x 1 root root 95 Dec  9 03:26 read.sh
+
+root@ansibleserver:/bin# ./read.sh
+
+Enter Your email
+
+Sugam@gmail.com
+
+Welcome Sugam@gmail.com to Linux Learning session
+
+root@ansibleserver:/bin#
+
+
+
+
 
