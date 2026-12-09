@@ -1,0 +1,134 @@
+# Kubernetes Interview Material
+
+## 1. Core concepts
+
+**What is Kubernetes?** An open-source container orchestrator. It handles scheduling, scaling, self-healing, service discovery, rollouts and rollbacks.
+
+**Architecture**
+
+| Component | Role |
+|---|---|
+| **kube-apiserver** | Front door to the cluster. All components talk to it, and it validates requests and persists state. |
+| **etcd** | Distributed key-value store holding all cluster state. |
+| **kube-scheduler** | Assigns unscheduled Pods to nodes based on resources, affinity, taints and so on. |
+| **kube-controller-manager** | Runs the control loops (Node, ReplicaSet, Deployment, Endpoints) that drive actual state toward desired state. |
+| **cloud-controller-manager** | Integrates with cloud load balancers, volumes and nodes. |
+| **kubelet** | Node agent. It makes sure the containers in each Pod are running and healthy. |
+| **kube-proxy** | Implements Service networking on each node (iptables or IPVS). |
+| **Container runtime** | containerd or CRI-O. |
+
+**What happens when you run `kubectl apply -f deploy.yaml`?** kubectl authenticates and sends the request to the API server. The API server runs authN, authZ (RBAC) and admission control, then writes to etcd. The Deployment controller creates a ReplicaSet, which creates Pods. The scheduler binds each Pod to a node. The kubelet on that node pulls the image and starts the containers through the runtime.
+
+## 2. Workloads
+
+- **Pod:** the smallest deployable unit. One or more containers share a network namespace and volumes.
+- **ReplicaSet:** keeps N replicas running. You rarely create one directly.
+- **Deployment:** manages ReplicaSets and provides rolling updates and rollbacks (`kubectl rollout undo`).
+- **StatefulSet:** gives Pods stable identity (`name-0`, `name-1`), stable storage and ordered startup. Used for databases and Kafka.
+- **DaemonSet:** one Pod per node, for log agents, monitoring and CNI.
+- **Job / CronJob:** run-to-completion and scheduled tasks.
+- **Init containers:** run to completion before the app containers start.
+- **Sidecar:** a helper container in the same Pod, such as a log shipper or service-mesh proxy.
+
+**Deployment strategies:** RollingUpdate (`maxSurge`, `maxUnavailable`) and Recreate. Blue/green and canary are done with multiple Deployments plus Service or Ingress, or with Argo Rollouts or a service mesh.
+
+## 3. Networking
+
+- **Service types:** ClusterIP (internal only), NodePort, LoadBalancer, ExternalName. A headless Service (`clusterIP: None`) returns Pod IPs directly and is used with StatefulSets.
+- **Ingress:** HTTP/HTTPS routing (host and path) through an Ingress controller such as NGINX or ALB. **Gateway API** is the newer successor.
+- **DNS:** CoreDNS. The form is `svc.namespace.svc.cluster.local`.
+- **CNI:** the network plugin (Calico, Cilium, Flannel). Every Pod gets its own IP, and Pods can reach each other without NAT.
+- **NetworkPolicy:** Pod-level firewall rules. It is allow-all by default, and a policy only takes effect if the CNI supports it.
+
+## 4. Storage and configuration
+
+- **Volumes:** emptyDir, hostPath, configMap, secret, PVC.
+- **PV / PVC / StorageClass:** the PV is the actual storage, the PVC is a request for it, and the StorageClass provisions it dynamically.
+- **Access modes:** RWO, ROX, RWX, RWOP.
+- **ConfigMap:** non-sensitive config, injected as environment variables or mounted files.
+- **Secret:** base64-encoded, not encrypted by default. Enable encryption at rest, or use External Secrets, Vault or Sealed Secrets.
+
+## 5. Scheduling and resources
+
+- **Requests and limits:** requests drive scheduling, limits are enforced at runtime. Exceeding the memory limit gets the container OOMKilled. Exceeding the CPU limit gets it throttled.
+- **QoS classes:** Guaranteed (requests = limits), Burstable, BestEffort. BestEffort Pods are evicted first.
+- **nodeSelector, node affinity, pod affinity and anti-affinity:** attract or repel Pods based on labels.
+- **Taints and tolerations:** nodes repel Pods unless the Pod tolerates the taint.
+- **Topology spread constraints:** spread Pods across zones or nodes.
+- **PodDisruptionBudget:** limits voluntary disruptions, such as during drains.
+- **ResourceQuota and LimitRange:** per-namespace constraints.
+
+## 6. Scaling
+
+- **HPA:** scales replicas on CPU, memory or custom metrics (needs metrics-server).
+- **VPA:** adjusts requests and limits.
+- **Cluster Autoscaler or Karpenter:** adds or removes nodes.
+- **KEDA:** event-driven scaling (queue length, Kafka lag).
+
+## 7. Health probes
+
+- **Liveness:** if it fails, the container is restarted.
+- **Readiness:** if it fails, the Pod is removed from Service endpoints.
+- **Startup:** protects slow-starting apps and disables the other probes until it succeeds.
+
+## 8. Security
+
+- **RBAC:** Role, ClusterRole, RoleBinding, ClusterRoleBinding, ServiceAccount.
+- **Pod Security Standards (PSA):** privileged, baseline and restricted. This replaced PodSecurityPolicy.
+- **securityContext:** `runAsNonRoot`, `readOnlyRootFilesystem`, dropped capabilities.
+- **Other controls:** NetworkPolicies, image scanning and signing, admission controllers (OPA Gatekeeper, Kyverno), secrets encryption, and audit logs.
+
+## 9. Troubleshooting (very commonly asked)
+
+| Symptom | Likely causes and first checks |
+|---|---|
+| **Pending** | Insufficient resources, taints, unbound PVC, affinity. Run `kubectl describe pod`. |
+| **ImagePullBackOff** | Wrong image or tag, missing imagePullSecret, registry access. |
+| **CrashLoopBackOff** | App crash, bad config, failing liveness probe. Run `kubectl logs --previous`. |
+| **OOMKilled** | Memory limit too low or a leak. Check `describe` for exit code 137. |
+| **Service not reachable** | Selector and label mismatch (`kubectl get endpoints`), readiness failing, wrong port or targetPort, NetworkPolicy. |
+| **Node NotReady** | kubelet down, disk or memory pressure, network. Run `kubectl describe node`. |
+
+**Useful commands**
+```bash
+kubectl get pods -A -o wide
+kubectl describe pod <pod>
+kubectl logs <pod> -c <container> --previous
+kubectl exec -it <pod> -- sh
+kubectl get events --sort-by=.metadata.creationTimestamp
+kubectl top pods
+kubectl rollout status|history|undo deploy/<name>
+kubectl auth can-i create pods --as=<user>
+kubectl drain <node> --ignore-daemonsets
+kubectl debug <pod> -it --image=busybox
+```
+
+## 10. Frequently asked questions
+
+1. What's the difference between a Deployment and a StatefulSet?
+2. ConfigMap vs Secret. Are Secrets actually secure?
+3. How does a Service route traffic to Pods? (Labels and selectors, Endpoints or EndpointSlices, kube-proxy.)
+4. Liveness vs readiness probes?
+5. How would you do zero-downtime deployments? (Readiness probes, rolling update settings, PDB, preStop hook, graceful shutdown.)
+6. What happens if etcd goes down? How do you back it up? (`etcdctl snapshot save`.)
+7. How do you upgrade a cluster with minimal downtime?
+8. How do you restrict access to a namespace? (RBAC plus NetworkPolicy plus ResourceQuota.)
+9. Requests vs limits, and what's CPU throttling?
+10. How would you design a multi-tenant or multi-region setup?
+11. Ingress vs LoadBalancer Service?
+12. How does a Pod get its IP, and how does Pod-to-Pod communication work across nodes?
+13. What is a CRD or Operator, and when would you build one?
+14. How do you manage deployments with GitOps? (Argo CD or Flux, Helm and Kustomize.)
+
+## 11. Prep tips
+
+- Practice hands-on in **kind**, **minikube** or **k3d**, and explain what you're doing out loud as you work.
+- For **CKA/CKAD** style roles, practise the imperative commands (`kubectl create`, `--dry-run=client -o yaml`) and speed with vim.
+- Prepare one real troubleshooting story: symptom, investigation, root cause and fix.
+- Official docs: https://kubernetes.io/docs/. Good practice sites include killer.sh and the Kubernetes the Hard Way repo.
+
+I can also help in other ways:
+- Write a **mock interview** with answers.
+- Create **hands-on lab exercises** and YAML examples.
+- Save this as a Markdown file in your repo.
+- Tailor the material to a specific level (junior, DevOps or SRE) or cloud (EKS, AKS, GKE).
